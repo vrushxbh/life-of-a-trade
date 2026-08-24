@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Mode — Set Up Your Trading Desk | Deutsche Börse Group</title>
+<meta name="description" content="Live Mode: set up your trading desk, choose a Deutsche Börse Group market, and begin a hands-on trade story.">
+<meta name="theme-color" content="#000099">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23000099%22/><path d=%22M25 60 L45 40 L60 55 L78 30%22 stroke=%22%230099FF%22 stroke-width=%228%22 fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+<script>
+(function(){
+  try{
+    var saved = localStorage.getItem("dbg-theme");
+    var theme = saved || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+    if (theme === "light") document.documentElement.setAttribute("data-theme", "light");
+  }catch(e){}
+})();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/live.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- ============ NAV ============ -->
+<header class="site-nav" data-reveal>
+  <a class="site-nav__brand" href="index.html" aria-label="Deutsche Börse Group — The Life of a Trade">
+    <svg width="28" height="28" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="20" fill="var(--c-primary)"/><path d="M25 60 L45 40 L60 55 L78 30" stroke="var(--c-secondary)" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Deutsche Börse Group</span>
+  </a>
+  <nav class="site-nav__links" aria-label="Site">
+    <a href="index.html">Story Mode</a>
+    <span class="live-pill"><span class="live-pill__dot"></span>Live Mode</span>
+    <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch to light mode" aria-pressed="false">
+      <svg class="theme-toggle__icon theme-toggle__icon--sun" width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="2"/><path d="M12 2v2.5M12 19.5V22M4.22 4.22l1.77 1.77M18.01 18.01l1.77 1.77M2 12h2.5M19.5 12H22M4.22 19.78l1.77-1.77M18.01 5.99l1.77-1.77" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="theme-toggle__icon theme-toggle__icon--moon" width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 119.5 4a7 7 0 0010.5 10.5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main id="main">
+
+<!-- ============ LIVE SETUP ============ -->
+<section class="live-setup" id="liveSetup">
+  <div class="live-setup__bg" aria-hidden="true">
+    <div class="live-setup__grid"></div>
+    <div class="live-setup__glow"></div>
+  </div>
+
+  <div class="live-setup__inner">
+
+    <header class="live-setup__intro">
+      <p class="live-pill live-pill--lg"><span class="live-pill__dot"></span>LIVE MODE</p>
+      <h1>Set up your trading desk.</h1>
+      <p class="live-setup__sub">This is a hands-on version of the story — your choices drive it. Tell us who's trading, pick a market, and choose what you want to trade. <em>Terms with a dotted underline</em> can be hovered or tapped for a quick explainer.</p>
+    </header>
+
+    <!-- STEP 1 — COMPANY -->
+    <div class="live-step is-active" id="step1" data-step="1">
+      <div class="live-step__head">
+        <span class="live-step__num">01</span>
+        <h2>Who's trading today?</h2>
+      </div>
+      <p class="live-step__hint">Enter the name your desk will trade under. This is illustrative — nothing is submitted anywhere.</p>
+      <form class="live-form" id="companyForm" autocomplete="off">
+        <label class="live-form__label" for="companyName">Company name</label>
+        <div class="live-form__row">
+          <input class="live-form__input" type="text" id="companyName" name="companyName" placeholder="e.g. Nordwind Capital" maxlength="60" required>
+          <button type="submit" class="btn btn--primary live-form__submit">Continue</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- STEP 2 — MARKET -->
+    <div class="live-step" id="step2" data-step="2">
+      <div class="live-step__head">
+        <span class="live-step__num">02</span>
+        <h2>Choose your market</h2>
+      </div>
+      <p class="live-step__hint">Deutsche Börse Group runs four markets, each built for a different kind of trade.</p>
+
+      <div class="market-grid" id="marketGrid">
+        <button type="button" class="market-card" data-market="xetra">
+          <div class="market-card__icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="5" y="8" width="3" height="8" rx="0.5" stroke="currentColor" stroke-width="1.6"/><line x1="6.5" y1="3.5" x2="6.5" y2="8" stroke="currentColor" stroke-width="1.6"/><line x1="6.5" y1="16" x2="6.5" y2="20.5" stroke="currentColor" stroke-width="1.6"/><rect x="15" y="5" width="3" height="10" rx="0.5" stroke="currentColor" stroke-width="1.6"/><line x1="16.5" y1="1.5" x2="16.5" y2="5" stroke="currentColor" stroke-width="1.6"/><line x1="16.5" y1="15" x2="16.5" y2="19" stroke="currentColor" stroke-width="1.6"/></svg>
+          </div>
+          <h3>Xetra</h3>
+          <span class="market-card__tag">Cash Equities</span>
+          <p>Germany's flagship <span class="term" data-term="cash-market" tabindex="0">cash market</span> for trading <span class="term" data-term="equities" tabindex="0">equities</span>, <span class="term" data-term="etf" tabindex="0">ETFs</span> and <span class="term" data-term="bonds" tabindex="0">bonds</span> — where a DAX share like SAP changes hands electronically in microseconds.</p>
+          <span class="market-card__select">Select Xetra</span>
+        </button>
+
+        <button type="button" class="market-card" data-market="eurex">
+          <div class="market-card__icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M7 2.5h7l5 5v14H7z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 2.5v5h5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 15.5l2-2.2 2 2 3-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h3>Eurex</h3>
+          <span class="market-card__tag">Derivatives</span>
+          <p>Europe's leading <span class="term" data-term="derivatives" tabindex="0">derivatives</span> exchange, where traders use <span class="term" data-term="futures" tabindex="0">futures</span> and <span class="term" data-term="options" tabindex="0">options</span> to hedge risk or speculate on where markets are headed.</p>
+          <span class="market-card__select">Select Eurex</span>
+        </button>
+
+        <button type="button" class="market-card" data-market="boerse-frankfurt">
+          <div class="market-card__icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M3 10.5l9-6 9 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 21.5V10.5M9 21.5V10.5M15 21.5V10.5M20 21.5V10.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3 21.5h18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </div>
+          <h3>Börse Frankfurt</h3>
+          <span class="market-card__tag">Specialist Trading</span>
+          <p>Germany's broadest listing venue — over a million <span class="term" data-term="certificates" tabindex="0">certificates</span> and <span class="term" data-term="warrants" tabindex="0">warrants</span> alongside thousands of shares and bonds, supported by on-floor <span class="term" data-term="specialist" tabindex="0">specialists</span>.</p>
+          <span class="market-card__select">Select Börse Frankfurt</span>
+        </button>
+
+        <button type="button" class="market-card" data-market="eex">
+          <div class="market-card__icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h6l-1 8 9-12h-6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </div>
+          <h3>EEX</h3>
+          <span class="market-card__tag">Energy</span>
+          <p>The world's leading power exchange, where utilities and traders buy and sell <span class="term" data-term="electricity" tabindex="0">electricity</span>, <span class="term" data-term="natural-gas" tabindex="0">natural gas</span> and <span class="term" data-term="emission-allowances" tabindex="0">emission allowances</span> years into the future.</p>
+          <span class="market-card__select">Select EEX</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 3 — PRODUCT -->
+    <div class="live-step" id="step3" data-step="3">
+      <div class="live-step__head">
+        <span class="live-step__num">03</span>
+        <h2>Pick a product to trade</h2>
+      </div>
+      <p class="live-step__hint" id="step3Hint">Choose one of <span id="step3MarketName">this market's</span> top products.</p>
+
+      <div class="live-form__row live-form__row--select">
+        <select class="live-form__select" id="productSelect" disabled>
+          <option value="" selected disabled>Select a market first…</option>
+        </select>
+      </div>
+      <p class="product-desc" id="productDesc"></p>
+
+      <form class="live-form order-form" id="orderForm" autocomplete="off">
+        <label class="live-form__label" for="orderQty">Quantity</label>
+        <div class="live-form__row">
+          <input class="live-form__input" type="number" id="orderQty" name="orderQty" placeholder="e.g. 100" min="1" step="1" required>
+          <button type="submit" class="btn btn--primary live-form__submit" id="submitOrderBtn">Submit Order</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- STEP 4 — TRAVEL TO EXCHANGE -->
+    <div class="live-step" id="step4" data-step="4">
+      <div class="live-step__head">
+        <span class="live-step__num">04</span>
+        <h2>On its way to the exchange</h2>
+      </div>
+      <p class="live-step__hint">An order doesn't just teleport onto the order book. Watch how it actually gets there — and the three routes a real order like this could take.</p>
+
+      <div class="act__visual__screen">
+        <div class="travel" id="travelViz">
+          <svg class="viz viz--travel" viewBox="0 0 700 220" role="img" aria-label="Animation of an order traveling from the trading company to the exchange">
+            <path id="travelPath" d="M70,110 L630,110" class="travel-path"/>
+
+            <g id="travelSource" transform="translate(70,110)">
+              <circle r="30" class="travel-node travel-node--source"/>
+              <text class="travel-node-text" y="4" text-anchor="middle" id="travelSourceInitial">CO</text>
+              <text class="travel-node-label" y="48" text-anchor="middle" id="travelSourceLabel">YOUR DESK</text>
+            </g>
+
+            <g id="travelDest" transform="translate(630,110)">
+              <circle r="30" class="travel-node travel-node--dest"/>
+              <path d="M-10,4 L-3,11 L11,-9" class="travel-node-check" opacity="0"/>
+              <text class="travel-node-text" y="4" text-anchor="middle" id="travelDestInitial">T7</text>
+              <text class="travel-node-label" y="48" text-anchor="middle" id="travelDestLabel">EXCHANGE</text>
+            </g>
+
+            <g id="travelPacket" transform="translate(70,110)" opacity="0">
+              <circle r="10" class="travel-packet"/>
+              <text class="travel-packet-text" y="-18" text-anchor="middle" id="travelPacketLabel">100</text>
+            </g>
+
+            <g id="travelConfirm" transform="translate(630,160)" opacity="0">
+              <text text-anchor="middle" class="travel-confirm-text">Order received</text>
+            </g>
+          </svg>
+
+          <div class="travel-bubble" id="bubble1" data-route="1" style="left:31.4%">
+            <span class="travel-bubble__tag">Route 1 — Direct</span>
+            <p>Your desk holds an exchange trading license itself, so the order goes straight into the matching engine — no middleman.</p>
+          </div>
+          <div class="travel-bubble" id="bubble2" data-route="2" style="left:50%">
+            <span class="travel-bubble__tag">Route 2 — Via a Broker</span>
+            <p>Most desks aren't exchange members. A broker holding a trading participant license sends the order on their behalf.</p>
+          </div>
+          <div class="travel-bubble" id="bubble3" data-route="3" style="left:68.6%">
+            <span class="travel-bubble__tag">Route 3 — Via a Clearing Member</span>
+            <p>Even a direct member may not be able to clear its own trades. A Clearing Member — often a bank — guarantees and settles it for them.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="live-summary" id="liveSummary">
+      <div class="live-summary__badge">
+        <span class="rail__live-dot"></span>
+        Order Confirmed
+      </div>
+      <h2>Your order is in, <span id="summaryCompany">—</span>.</h2>
+      <dl class="live-summary__grid live-summary__grid--4">
+        <div><dt>Company</dt><dd id="summaryCompany2">—</dd></div>
+        <div><dt>Market</dt><dd id="summaryMarket">—</dd></div>
+        <div><dt>Product</dt><dd id="summaryProduct">—</dd></div>
+        <div><dt>Quantity</dt><dd id="summaryQty">—</dd></div>
+      </dl>
+      <p class="live-summary__note">The next act of your live trade story picks up from here — Market Data, Trading, Clearing and Settlement, all built around the order you just sent. Check back soon.</p>
+      <button type="button" class="btn btn--primary" id="restartBtn">Start over</button>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<!-- Reusable glossary tooltip -->
+<div class="glossary-tip" id="glossaryTip" role="tooltip">
+  <p class="glossary-tip__title" id="glossaryTipTitle"></p>
+  <p class="glossary-tip__desc" id="glossaryTipDesc"></p>
+  <p class="glossary-tip__example" id="glossaryTipExample"></p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="js/live.js"></script>
+</body>
+</html>

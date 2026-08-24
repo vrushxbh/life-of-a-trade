@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Life of a Trade — Deutsche Börse Group</title>
+<meta name="description" content="Follow one share of a DAX company from order to settlement — an interactive journey through Deutsche Börse Group.">
+<meta name="theme-color" content="#000099">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23000099%22/><path d=%22M25 60 L45 40 L60 55 L78 30%22 stroke=%22%230099FF%22 stroke-width=%228%22 fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+<script>
+(function(){
+  try{
+    var saved = localStorage.getItem("dbg-theme");
+    var theme = saved || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+    if (theme === "light") document.documentElement.setAttribute("data-theme", "light");
+  }catch(e){}
+})();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- ============ NAV ============ -->
+<header class="site-nav" data-reveal>
+  <a class="site-nav__brand" href="#welcome" aria-label="Deutsche Börse Group — The Life of a Trade">
+    <svg width="28" height="28" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="20" fill="var(--c-primary)"/><path d="M25 60 L45 40 L60 55 L78 30" stroke="var(--c-secondary)" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Deutsche Börse Group</span>
+  </a>
+  <nav class="site-nav__links" aria-label="Story stages">
+    <a href="#act-market-data">Market Data</a>
+    <a href="#act-trading">Trading</a>
+    <a href="#act-clearing">Clearing</a>
+    <a href="#act-settlement">Settlement</a>
+    <a href="live.html" class="live-pill"><span class="live-pill__dot"></span>Live Mode</a>
+    <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch to light mode" aria-pressed="false">
+      <svg class="theme-toggle__icon theme-toggle__icon--sun" width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="2"/><path d="M12 2v2.5M12 19.5V22M4.22 4.22l1.77 1.77M18.01 18.01l1.77 1.77M2 12h2.5M19.5 12H22M4.22 19.78l1.77-1.77M18.01 5.99l1.77-1.77" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="theme-toggle__icon theme-toggle__icon--moon" width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 119.5 4a7 7 0 0010.5 10.5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    </button>
+    <a href="#explore" class="site-nav__cta">Explore</a>
+  </nav>
+</header>
+
+<!-- ============ TRADE COMPANION RAIL ============ -->
+<aside class="rail" aria-hidden="true">
+  <div class="rail__live"><span class="rail__live-dot"></span><span>LIVE</span></div>
+
+  <div class="rail__scale">
+    <div class="rail__ticks"></div>
+    <div class="rail__track">
+      <div class="rail__fill" id="railFill"></div>
+    </div>
+    <ol class="rail__stops" id="railStops">
+      <li class="rail__stop" data-stage="0" data-code="ORD"><span class="rail__dot"></span><span class="rail__label"><span class="rail__index">01</span>Order</span></li>
+      <li class="rail__stop" data-stage="1" data-code="MKT"><span class="rail__dot"></span><span class="rail__label"><span class="rail__index">02</span>Market Data</span></li>
+      <li class="rail__stop" data-stage="2" data-code="TRD"><span class="rail__dot"></span><span class="rail__label"><span class="rail__index">03</span>Trading</span></li>
+      <li class="rail__stop" data-stage="3" data-code="CLR"><span class="rail__dot"></span><span class="rail__label"><span class="rail__index">04</span>Clearing</span></li>
+      <li class="rail__stop" data-stage="4" data-code="STL"><span class="rail__dot"></span><span class="rail__label"><span class="rail__index">05</span>Settlement</span></li>
+      <li class="rail__stop" data-stage="5" data-code="FIN"><span class="rail__dot"></span><span class="rail__label"><span class="rail__index">06</span>Complete</span></li>
+    </ol>
+  </div>
+
+  <div class="rail__readout">
+    <span class="rail__readout-code" id="railCode">ORD</span>
+    <span class="rail__readout-frac" id="railFrac">01/06</span>
+  </div>
+</aside>
+
+<main id="main">
+
+<!-- ============ WELCOME ============ -->
+<section class="welcome" id="welcome">
+  <div class="welcome__bg" aria-hidden="true">
+    <div class="welcome__grid"></div>
+    <div class="welcome__glow welcome__glow--a"></div>
+    <div class="welcome__glow welcome__glow--b"></div>
+    <div class="welcome__particles" id="welcomeParticles"></div>
+  </div>
+
+  <div class="welcome__content">
+    <div class="welcome__brand" aria-hidden="true">
+      <svg width="52" height="52" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="var(--c-primary)"/><path d="M25 60 L45 40 L60 55 L78 30" stroke="var(--c-secondary)" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+
+    <p class="welcome__kicker">New Joiner Orientation</p>
+    <h1 class="welcome__headline">Welcome to<br><span class="hl">Deutsche Börse Group.</span></h1>
+    <p class="welcome__sub">Ever wondered what actually happens when someone buys a share? Over the next few minutes, you'll follow one real trade — from the moment it's placed to the moment it settles — through every part of our market infrastructure.</p>
+
+    <div class="welcome__preview" id="welcomePreview">
+      <div class="welcome__preview-item">
+        <div class="welcome__preview-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="12" width="4" height="8" rx="1" stroke="currentColor" stroke-width="2"/><rect x="10" y="7" width="4" height="13" rx="1" stroke="currentColor" stroke-width="2"/><rect x="17" y="3" width="4" height="17" rx="1" stroke="currentColor" stroke-width="2"/></svg></div>
+        <span>Market Data</span>
+      </div>
+      <div class="welcome__preview-line"></div>
+      <div class="welcome__preview-item">
+        <div class="welcome__preview-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 12h4l3-8 4 16 3-8h4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span>Trading</span>
+      </div>
+      <div class="welcome__preview-line"></div>
+      <div class="welcome__preview-item">
+        <div class="welcome__preview-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2 L20 6 V12 C20 17 16.5 20.5 12 22 C7.5 20.5 4 17 4 12 V6 Z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg></div>
+        <span>Clearing</span>
+      </div>
+      <div class="welcome__preview-line"></div>
+      <div class="welcome__preview-item">
+        <div class="welcome__preview-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="13" rx="2" stroke="currentColor" stroke-width="2"/><path d="M3 11h18M8 3v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <span>Settlement</span>
+      </div>
+    </div>
+
+    <a href="#hero" class="btn btn--primary welcome__cta">Begin the journey</a>
+  </div>
+
+  <div class="scroll-cue" aria-hidden="true">
+    <span>Scroll</span>
+    <svg width="14" height="22" viewBox="0 0 14 22"><path d="M1 1 L7 8 L13 1" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 12 L7 19 L13 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/></svg>
+  </div>
+</section>
+
+<!-- ============ HERO / COLD OPEN ============ -->
+<section class="hero" id="hero" data-stage="0">
+  <div class="hero__bg" aria-hidden="true">
+    <div class="hero__grid"></div>
+    <div class="hero__glow"></div>
+  </div>
+  <div class="hero__content">
+    <p class="hero__time" id="heroTime">09:03:00 · Frankfurt</p>
+    <h1 class="hero__headline">
+      Someone in Frankfurt just decided<br class="hero__br">
+      to buy <span class="hl">100 shares</span> of <span class="hl">SAP</span>.
+    </h1>
+    <p class="hero__sub">What happens in the next few seconds involves an entire market infrastructure. Scroll to follow the trade.</p>
+
+    <div class="ticket" id="heroTicket">
+      <div class="ticket__row ticket__row--top">
+        <span class="ticket__badge ticket__badge--buy">BUY</span>
+        <span class="ticket__sym">SAP</span>
+        <span class="ticket__ex">XETRA</span>
+      </div>
+      <div class="ticket__row ticket__row--mid">
+        <span class="ticket__qty">100</span>
+        <span class="ticket__at">shares @ market</span>
+      </div>
+      <div class="ticket__row ticket__row--bottom">
+        <span class="ticket__status" id="ticketStatus">Preparing order…</span>
+        <span class="ticket__pulse" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-cue" aria-hidden="true">
+    <span>Scroll</span>
+    <svg width="14" height="22" viewBox="0 0 14 22"><path d="M1 1 L7 8 L13 1" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 12 L7 19 L13 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/></svg>
+  </div>
+</section>
+
+<!-- ============ ACT 1 — MARKET DATA ============ -->
+<section class="act act--dark" id="act-market-data" data-stage="1">
+  <div class="act__inner">
+    <div class="act__visual">
+      <div class="act__visual__sticky">
+      <div class="stage-tag">Act 1 — Market Data</div>
+      <div class="act__visual__screen">
+      <svg class="viz viz--orderbook" viewBox="0 0 560 810" role="img" aria-label="Live order book showing buy and sell orders stacking, a price ticker, a depth chart, the market data feeds that distribute this data worldwide, and an animation of that data flowing to clients both directly and via a data vendor">
+        <defs>
+          <linearGradient id="bidFill" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="var(--c-secondary)" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="var(--c-secondary)" stop-opacity="0.05"/>
+          </linearGradient>
+          <linearGradient id="askFill" x1="1" y1="0" x2="0" y2="0">
+            <stop offset="0%" stop-color="var(--c-danger)" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="var(--c-danger)" stop-opacity="0.05"/>
+          </linearGradient>
+          <linearGradient id="depthGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--c-secondary)" stop-opacity="0.5"/>
+            <stop offset="100%" stop-color="var(--c-secondary)" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+
+        <text x="0" y="24" class="viz-label">SAP.DE · XETRA</text>
+        <text x="560" y="24" text-anchor="end" class="viz-price" id="tickerPrice">142.86</text>
+
+        <g id="bookHeader" class="viz-subtle" transform="translate(0,44)">
+          <text x="0" y="12">BID SIZE</text>
+          <text x="130" y="12" text-anchor="end">BID</text>
+          <text x="430" y="12">ASK</text>
+          <text x="560" y="12" text-anchor="end">ASK SIZE</text>
+        </g>
+
+        <g id="bidRows" transform="translate(0,64)"></g>
+        <g id="askRows" transform="translate(0,64)"></g>
+
+        <line x1="0" y1="252" x2="560" y2="252" class="viz-divider"/>
+
+        <g id="depthChart" transform="translate(0,270)"></g>
+
+        <line x1="0" y1="392" x2="560" y2="392" class="viz-divider"/>
+
+        <g id="distGroup" transform="translate(0,412)" opacity="0">
+          <text x="0" y="0" class="viz-subtle">DISTRIBUTED WORLDWIDE VIA</text>
+          <g id="distChips" transform="translate(0,14)"></g>
+        </g>
+
+        <g id="tapeGroup" transform="translate(0,510)">
+          <text x="0" y="0" class="viz-subtle">RECENT TRADES</text>
+          <g id="tapeRows" transform="translate(0,10)"></g>
+        </g>
+
+        <line x1="0" y1="592" x2="560" y2="592" class="viz-divider"/>
+
+        <g id="flowGroup" transform="translate(0,612)" opacity="0">
+          <text x="0" y="0" class="viz-subtle">TWO PATHS TO THE CLIENT</text>
+        </g>
+      </svg>
+      </div>
+      </div>
+    </div>
+
+    <div class="act__panels">
+      <div class="panel" data-step="0">
+        <span class="panel__kicker">01</span>
+        <h2>The market is already talking.</h2>
+        <p>Before this order ever exists, thousands of bids and asks are streaming across Deutsche Börse's Xetra platform every second — the raw material of price discovery.</p>
+      </div>
+      <div class="panel" data-step="1">
+        <span class="panel__kicker">02</span>
+        <h2>Bids stack on one side…</h2>
+        <p>Buyers queue at the prices they're willing to pay. The highest bid sits closest to the market — first in line to get filled.</p>
+      </div>
+      <div class="panel" data-step="2">
+        <span class="panel__kicker">03</span>
+        <h2>…asks stack on the other.</h2>
+        <p>Sellers queue at the prices they'll accept. The gap between the best bid and best ask is the <strong>spread</strong> — a live signal of liquidity.</p>
+      </div>
+      <div class="panel" data-step="3">
+        <span class="panel__kicker">04</span>
+        <h2>This is price discovery.</h2>
+        <p>Every time a new bid or ask arrives, the book re-ranks and the best price updates. That continuous, public process of buyers and sellers converging on what SAP is worth <em>right now</em> is called <strong>price discovery</strong> — and Deutsche Börse's matching engine is where it happens.</p>
+      </div>
+      <div class="panel" data-step="4">
+        <span class="panel__kicker">05</span>
+        <h2>Not relayed. Sourced.</h2>
+        <p>This data isn't gathered from other exchanges — Deutsche Börse Group generates it, because it runs the venues themselves: Xetra for equities, Eurex for derivatives, EEX for energy. Every price on screen starts here.</p>
+      </div>
+      <div class="panel" data-step="5">
+        <span class="panel__kicker">06</span>
+        <h2>One book, four feeds.</h2>
+        <p>The same order book fans out to clients worldwide over purpose-built lines: <strong>MDI</strong> for conflated top-of-book prices, <strong>EMDI</strong> for the full depth of every price level, <strong>EOBI</strong> for every individual order at ultra-low latency, and <strong>CEF</strong>, Deutsche Börse's consolidated feed bundling Xetra, Eurex and partner venues for banks, vendors and algo traders around the globe.</p>
+      </div>
+      <div class="panel" data-step="6">
+        <span class="panel__kicker">07</span>
+        <h2>Two roads to the same data.</h2>
+        <p>A handful of firms connect <strong>directly</strong>: servers sitting in the same data center as T7, subscribed straight to EMDI or MDI over multicast, watching every update live-live on two redundant feeds. Everyone else gets it a step removed — a <strong>data vendor</strong> like Bloomberg or LSEG takes that same direct feed and redistributes it over its own network, onto the terminal on someone's desk.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MARKET DATA — IN A NUTSHELL ============ -->
+<section class="md-summary" id="market-data-summary">
+  <div class="md-summary__inner">
+    <p class="stage-tag">Market Data — In a Nutshell</p>
+    <h2>Six kinds of data, one continuous stream.</h2>
+    <p class="md-summary__sub">Everything you just watched — the book, the ticker, the tape — is one slice of a bigger picture. Here's the whole family.</p>
+
+    <div class="md-summary__grid">
+      <div class="md-card" tabindex="0" role="button" aria-label="Price Data — hover or press to see examples">
+        <div class="md-card__inner">
+          <div class="md-card__face md-card__face--front">
+            <div class="md-card__icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 17l6-6 4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 7h4v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3>Price Data</h3>
+            <p>Bid, ask, last traded price — every tick, updated in real time as the book moves.</p>
+            <span class="md-card__hint">See examples<svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+          <div class="md-card__face md-card__face--back">
+            <h3>Price Data <span class="md-card__eg">e.g. SAP.DE</span></h3>
+            <ul class="md-card__examples">
+              <li><span>Bid / Ask</span><strong>€142.85 / €142.87</strong></li>
+              <li><span>Last traded</span><strong>€142.86</strong></li>
+              <li><span>Day range</span><strong>€140.95 – €143.10</strong></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="md-card" tabindex="0" role="button" aria-label="Volume Data — hover or press to see examples">
+        <div class="md-card__inner">
+          <div class="md-card__face md-card__face--front">
+            <div class="md-card__icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="12" width="4" height="8" rx="1" stroke="currentColor" stroke-width="2"/><rect x="10" y="7" width="4" height="13" rx="1" stroke="currentColor" stroke-width="2"/><rect x="17" y="3" width="4" height="17" rx="1" stroke="currentColor" stroke-width="2"/></svg>
+            </div>
+            <h3>Volume Data</h3>
+            <p>How many shares changed hands, and how deep the order book runs at each price.</p>
+            <span class="md-card__hint">See examples<svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+          <div class="md-card__face md-card__face--back">
+            <h3>Volume Data <span class="md-card__eg">e.g. SAP.DE</span></h3>
+            <ul class="md-card__examples">
+              <li><span>This trade</span><strong>100 shares</strong></li>
+              <li><span>Book depth</span><strong>~1,240 shares</strong></li>
+              <li><span>Day volume</span><strong>~2.3M shares</strong></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="md-card" tabindex="0" role="button" aria-label="Reference Data — hover or press to see examples">
+        <div class="md-card__inner">
+          <div class="md-card__face md-card__face--front">
+            <div class="md-card__icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M20.59 13.41L13.42 20.58a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="7" r="1.5" fill="currentColor"/></svg>
+            </div>
+            <h3>Reference Data</h3>
+            <p>ISIN, ticker, currency, trading calendar — the static facts that identify an instrument.</p>
+            <span class="md-card__hint">See examples<svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+          <div class="md-card__face md-card__face--back">
+            <h3>Reference Data <span class="md-card__eg">e.g. SAP.DE</span></h3>
+            <ul class="md-card__examples">
+              <li><span>ISIN</span><strong>DE0007164600</strong></li>
+              <li><span>Ticker / MIC</span><strong>SAP / XETR</strong></li>
+              <li><span>Currency</span><strong>EUR</strong></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="md-card" tabindex="0" role="button" aria-label="Corporate Actions — hover or press to see examples">
+        <div class="md-card__inner">
+          <div class="md-card__face md-card__face--front">
+            <div class="md-card__icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="13" rx="2" stroke="currentColor" stroke-width="2"/><path d="M3 11h18M8 3v6M16 3v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="15.5" r="1.5" fill="currentColor"/></svg>
+            </div>
+            <h3>Corporate Actions</h3>
+            <p>Dividends, stock splits, rights issues — events that change what a share is worth.</p>
+            <span class="md-card__hint">See examples<svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+          <div class="md-card__face md-card__face--back">
+            <h3>Corporate Actions <span class="md-card__eg">illustrative</span></h3>
+            <ul class="md-card__examples">
+              <li><span>Dividend</span><strong>≈ €6.00 / share</strong></li>
+              <li><span>Split</span><strong>e.g. 3-for-1</strong></li>
+              <li><span>Rights issue</span><strong>1 new : 10 held</strong></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="md-card" tabindex="0" role="button" aria-label="Index Data — hover or press to see examples">
+        <div class="md-card__inner">
+          <div class="md-card__face md-card__face--front">
+            <div class="md-card__icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2 2 7l10 5 10-5-10-5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 17l10 5 10-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3>Index Data</h3>
+            <p>How benchmarks like DAX and MDAX are calculated, weighted, and kept up to date.</p>
+            <span class="md-card__hint">See examples<svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+          <div class="md-card__face md-card__face--back">
+            <h3>Index Data <span class="md-card__eg">illustrative</span></h3>
+            <ul class="md-card__examples">
+              <li><span>DAX 40</span><strong>≈ 18,400 pts</strong></li>
+              <li><span>SAP weight</span><strong>among the largest</strong></li>
+              <li><span>Set by</span><strong>free-float market cap</strong></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="md-card" tabindex="0" role="button" aria-label="Trading Status — hover or press to see examples">
+        <div class="md-card__inner">
+          <div class="md-card__face md-card__face--front">
+            <div class="md-card__icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M7.86 2h8.28L22 7.86v8.28L16.14 22H7.86L2 16.14V7.86z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8v5M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+            <h3>Trading Status</h3>
+            <p>Auctions, halts, volatility interruptions — the live state of the market itself.</p>
+            <span class="md-card__hint">See examples<svg width="10" height="10" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+          <div class="md-card__face md-card__face--back">
+            <h3>Trading Status <span class="md-card__eg">e.g. SAP.DE</span></h3>
+            <ul class="md-card__examples">
+              <li><span>Opening auction</span><strong>09:00 CET</strong></li>
+              <li><span>Volatility pause</span><strong>auto interruption</strong></li>
+              <li><span>News halt</span><strong>until disclosure</strong></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ACT 2 — TRADING ============ -->
+<section class="act act--dark" id="act-trading" data-stage="2">
+  <div class="act__inner act__inner--reverse">
+    <div class="act__visual">
+      <div class="act__visual__sticky">
+      <div class="stage-tag">Act 2 — Trading</div>
+      <div class="act__visual__screen">
+      <svg class="viz viz--matching" viewBox="0 0 560 460" role="img" aria-label="Matching engine pairing a buy order with a sell order and printing a trade">
+        <defs>
+          <radialGradient id="engineGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="var(--c-secondary)" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="var(--c-secondary)" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="280" cy="150" r="120" fill="url(#engineGlow)" id="engineGlowCircle" opacity="0"/>
+        <g id="engineHub" transform="translate(280,150)">
+          <circle r="46" fill="none" stroke="var(--c-secondary)" stroke-width="2" class="engine-ring engine-ring--1"/>
+          <circle r="60" fill="none" stroke="var(--c-secondary)" stroke-width="1" class="engine-ring engine-ring--2" opacity="0.4"/>
+          <text text-anchor="middle" y="-4" class="viz-label">T7</text>
+          <text text-anchor="middle" y="14" class="viz-subtle">MATCHING ENGINE</text>
+        </g>
+
+        <g id="orderIn" transform="translate(40,150)">
+          <rect x="-38" y="-18" width="76" height="36" rx="8" class="chip chip--buy"/>
+          <text text-anchor="middle" y="5" class="chip__text">BUY 100</text>
+        </g>
+        <g id="orderCounter" transform="translate(520,150)">
+          <rect x="-38" y="-18" width="76" height="36" rx="8" class="chip chip--sell"/>
+          <text text-anchor="middle" y="5" class="chip__text">SELL 100</text>
+        </g>
+
+        <path id="pathIn" d="M78,150 L234,150" class="engine-path" fill="none"/>
+        <path id="pathOut" d="M326,150 L482,150" class="engine-path" fill="none"/>
+
+        <g id="matchBadge" transform="translate(280,150)" opacity="0">
+          <circle r="34" class="match-burst"/>
+          <text text-anchor="middle" y="-46" class="match-text">MATCHED</text>
+        </g>
+
+        <g id="tradePrint" transform="translate(280,250)" opacity="0">
+          <text text-anchor="middle" class="print-price" id="printPrice">142.86</text>
+          <text text-anchor="middle" y="24" class="viz-subtle">TRADE PRINTED · 100 SHARES</text>
+        </g>
+
+        <g id="tape2" transform="translate(0,330)">
+          <text x="0" y="0" class="viz-subtle">TRADE TAPE</text>
+          <g id="tape2Rows" transform="translate(0,14)"></g>
+        </g>
+      </svg>
+      </div>
+      </div>
+    </div>
+
+    <div class="act__panels">
+      <div class="panel" data-step="0">
+        <span class="panel__kicker">01</span>
+        <h2>The order enters the book.</h2>
+        <p>Deutsche Börse's T7 trading system receives the buy order and looks for a counterparty willing to sell at a matching price.</p>
+      </div>
+      <div class="panel" data-step="1">
+        <span class="panel__kicker">02</span>
+        <h2>A counter-order is waiting.</h2>
+        <p>Somewhere else — another trader, a market maker, an algorithm — has already placed a sell order at a price the engine can match.</p>
+      </div>
+      <div class="panel" data-step="2">
+        <span class="panel__kicker">03</span>
+        <h2>Match.</h2>
+        <p>In microseconds, the engine pairs the two orders under strict price-time priority rules. A trade is born.</p>
+      </div>
+      <div class="panel" data-step="3">
+        <span class="panel__kicker">04</span>
+        <h2>The trade prints.</h2>
+        <p>The execution is confirmed to both sides and published to the tape. But the trade is not yet finished — it's only just begun its journey.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ACT 3 — CLEARING ============ -->
+<section class="act act--light" id="act-clearing" data-stage="3">
+  <div class="act__inner">
+    <div class="act__visual">
+      <div class="act__visual__sticky">
+      <div class="stage-tag stage-tag--light">Act 3 — Clearing</div>
+      <svg class="viz viz--clearing" viewBox="0 0 560 460" role="img" aria-label="Eurex Clearing stepping in as central counterparty between buyer and seller, splitting the trade into two legs">
+        <g id="handBuyer" transform="translate(120,220)">
+          <circle r="30" class="party party--buy"/>
+          <text text-anchor="middle" y="6" class="party__text">BUYER</text>
+        </g>
+        <g id="handSeller" transform="translate(440,220)">
+          <circle r="30" class="party party--sell"/>
+          <text text-anchor="middle" y="6" class="party__text">SELLER</text>
+        </g>
+
+        <path id="directLine" d="M150,220 L410,220" class="link link--direct"/>
+
+        <g id="ccpShield" transform="translate(280,220) scale(0.001)" opacity="0">
+          <path d="M0,-52 L44,-30 L44,14 C44,46 22,66 0,76 C-22,66 -44,46 -44,14 L-44,-30 Z" class="shield"/>
+          <path d="M-16,0 L-4,14 L18,-14" stroke="var(--c-light-bg)" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <text text-anchor="middle" y="100" class="viz-label viz-label--light">EUREX CLEARING</text>
+          <text text-anchor="middle" y="120" class="viz-subtle viz-subtle--light">Central Counterparty</text>
+        </g>
+
+        <path id="legLeft" d="M150,220 L236,220" class="link link--leg" opacity="0"/>
+        <path id="legRight" d="M324,220 L410,220" class="link link--leg" opacity="0"/>
+
+        <g id="legLabels" opacity="0">
+          <text x="193" y="200" text-anchor="middle" class="viz-subtle viz-subtle--light">Leg 1</text>
+          <text x="367" y="200" text-anchor="middle" class="viz-subtle viz-subtle--light">Leg 2</text>
+        </g>
+      </svg>
+      </div>
+    </div>
+
+    <div class="act__panels">
+      <div class="panel" data-step="0">
+        <span class="panel__kicker">01</span>
+        <h2 class="dark-text">Two strangers, one trade.</h2>
+        <p class="dark-text">The buyer and seller likely don't know each other, and neither wants to bear the risk that the other side fails to deliver.</p>
+      </div>
+      <div class="panel" data-step="1">
+        <span class="panel__kicker">02</span>
+        <h2 class="dark-text">A trusted intermediary steps in.</h2>
+        <p class="dark-text">Eurex Clearing, Deutsche Börse Group's central counterparty (CCP), inserts itself between the two sides before they ever have to trust each other directly.</p>
+      </div>
+      <div class="panel" data-step="2">
+        <span class="panel__kicker">03</span>
+        <h2 class="dark-text">One trade becomes two legs.</h2>
+        <p class="dark-text">Through a process called novation, the original trade splits: the buyer now faces the CCP, and the seller now faces the CCP. Neither faces the other again.</p>
+      </div>
+      <div class="panel" data-step="3">
+        <span class="panel__kicker">04</span>
+        <h2 class="dark-text">Risk, absorbed.</h2>
+        <p class="dark-text">If either side were to default, Eurex Clearing — backed by margin and a default fund — stands behind the trade. This is what keeps markets stable under stress.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ACT 4 — SETTLEMENT ============ -->
+<section class="act act--dark" id="act-settlement" data-stage="4">
+  <div class="act__inner act__inner--reverse">
+    <div class="act__visual">
+      <div class="act__visual__sticky">
+      <div class="stage-tag">Act 4 — Settlement</div>
+      <div class="act__visual__screen">
+      <svg class="viz viz--settlement" viewBox="0 0 560 460" role="img" aria-label="Settlement timeline showing securities and cash moving between custody accounts">
+        <g id="timeline" transform="translate(30,40)">
+          <line x1="0" y1="0" x2="500" y2="0" class="viz-divider"/>
+          <g id="tPoint0" transform="translate(0,0)">
+            <circle r="6" class="tpoint tpoint--active"/>
+            <text y="-16" text-anchor="middle" class="viz-subtle">T</text>
+            <text y="26" text-anchor="middle" class="viz-subtle">Trade date</text>
+          </g>
+          <g id="tPoint1" transform="translate(250,0)">
+            <circle r="6" class="tpoint"/>
+            <text y="-16" text-anchor="middle" class="viz-subtle">T+1</text>
+          </g>
+          <g id="tPoint2" transform="translate(500,0)">
+            <circle r="6" class="tpoint"/>
+            <text y="-16" text-anchor="middle" class="viz-subtle">Settled</text>
+            <text y="26" text-anchor="middle" class="viz-subtle">Ownership transferred</text>
+          </g>
+          <circle id="tMover" r="7" class="tmover" transform="translate(0,0)"/>
+        </g>
+
+        <g transform="translate(30,150)">
+          <text x="0" y="0" class="viz-label">CUSTODY ACCOUNTS · CLEARSTREAM</text>
+
+          <g transform="translate(0,30)">
+            <rect x="0" y="0" width="220" height="90" rx="10" class="account-box"/>
+            <text x="16" y="26" class="viz-subtle">BUYER — SECURITIES</text>
+            <text x="16" y="60" class="account-value" id="buyerSec">+0</text>
+            <text x="16" y="78" class="viz-subtle">shares SAP</text>
+          </g>
+
+          <g transform="translate(280,30)">
+            <rect x="0" y="0" width="220" height="90" rx="10" class="account-box"/>
+            <text x="16" y="26" class="viz-subtle">SELLER — CASH</text>
+            <text x="16" y="60" class="account-value" id="sellerCash">+0</text>
+            <text x="16" y="78" class="viz-subtle">EUR</text>
+          </g>
+
+          <g transform="translate(0,130)">
+            <rect x="0" y="0" width="220" height="90" rx="10" class="account-box"/>
+            <text x="16" y="26" class="viz-subtle">SELLER — SECURITIES</text>
+            <text x="16" y="60" class="account-value" id="sellerSec">−0</text>
+            <text x="16" y="78" class="viz-subtle">shares SAP</text>
+          </g>
+
+          <g transform="translate(280,130)">
+            <rect x="0" y="0" width="220" height="90" rx="10" class="account-box"/>
+            <text x="16" y="26" class="viz-subtle">BUYER — CASH</text>
+            <text x="16" y="60" class="account-value" id="buyerCash">−0</text>
+            <text x="16" y="78" class="viz-subtle">EUR</text>
+          </g>
+        </g>
+
+        <g id="settledStamp" transform="translate(280,410)" opacity="0">
+          <text text-anchor="middle" class="print-price">✓ Ownership Transferred</text>
+        </g>
+      </svg>
+      </div>
+      </div>
+    </div>
+
+    <div class="act__panels">
+      <div class="panel" data-step="0">
+        <span class="panel__kicker">01</span>
+        <h2>Matched and cleared — not yet done.</h2>
+        <p>The trade is legally agreed, but the shares haven't moved yet, and neither has the cash. That final exchange is settlement.</p>
+      </div>
+      <div class="panel" data-step="1">
+        <span class="panel__kicker">02</span>
+        <h2>The clock starts: T+1.</h2>
+        <p>Clearstream, Deutsche Börse Group's settlement and custody arm, coordinates the delivery-versus-payment process on a defined settlement cycle.</p>
+      </div>
+      <div class="panel" data-step="2">
+        <span class="panel__kicker">03</span>
+        <h2>Securities and cash move together.</h2>
+        <p>Delivery-versus-payment (DvP) ensures the shares only move if the cash moves too — eliminating the risk that one side pays without receiving, or delivers without being paid.</p>
+      </div>
+      <div class="panel" data-step="3">
+        <span class="panel__kicker">04</span>
+        <h2>Ownership, transferred.</h2>
+        <p>The custody accounts update. The 100 shares of SAP now belong to the buyer. The trade that began as a single decision at 9:03am is complete.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESOLUTION ============ -->
+<section class="resolution" id="resolution" data-stage="5">
+  <div class="resolution__inner">
+    <p class="stage-tag stage-tag--light">Full Circle</p>
+    <h2>One trade. One infrastructure.</h2>
+    <p class="resolution__sub">Every share bought or sold moves through this same pipeline — market data, trading, clearing, settlement — powered end to end by Deutsche Börse Group.</p>
+
+    <svg class="viz viz--pipeline" viewBox="0 0 900 200" role="img" aria-label="Full pipeline diagram: Order placed, Market data, Trading, Clearing, Settlement, Trade complete">
+      <line x1="60" y1="100" x2="840" y2="100" class="pipeline-line" id="pipelineLine"/>
+      <g id="pipelineNodes"></g>
+    </svg>
+
+    <a href="#explore" class="btn btn--primary">Explore each stage in depth</a>
+  </div>
+</section>
+
+<!-- ============ EXPLORE MODE ============ -->
+<section class="explore" id="explore">
+  <div class="explore__inner">
+    <p class="stage-tag stage-tag--light">Explore Mode</p>
+    <h2>Go deeper into any stage.</h2>
+    <p class="explore__sub">The story above shows the flow. These cards give you the reference detail — for whenever you want more than the headline.</p>
+
+    <div class="explore__grid">
+      <article class="card" data-card="market-data">
+        <div class="card__icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M4 19V9M10 19V5M16 19V12M22 19V3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <h3>Market Data</h3>
+        <p>Real-time and reference data from Xetra and other Deutsche Börse venues — prices, order book depth, indices — distributed to the world's trading and risk systems.</p>
+        <button class="card__toggle" aria-expanded="false">
+          <span>Learn more</span>
+          <svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 5 L7 10 L12 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="card__detail">
+          <ul>
+            <li>Xetra is Deutsche Börse's electronic cash market trading platform for equities and ETFs.</li>
+            <li>Market data underpins price discovery, benchmarking (e.g. DAX index calculation) and algorithmic trading.</li>
+            <li>Data is distributed under strict, regulated licensing to vendors, banks and investors globally.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card" data-card="trading">
+        <div class="card__icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M3 12h4l3-8 4 16 3-8h4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h3>Trading</h3>
+        <p>The T7 trading architecture matches buy and sell orders across cash and derivatives markets under transparent, rules-based priority.</p>
+        <button class="card__toggle" aria-expanded="false">
+          <span>Learn more</span>
+          <svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 5 L7 10 L12 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="card__detail">
+          <ul>
+            <li>T7 is the trading system used across Deutsche Börse's cash market (Xetra) and Eurex's derivatives market.</li>
+            <li>Matching follows price-time priority: best price first, then earliest order at that price.</li>
+            <li>Execution happens in fractions of a second, continuously throughout the trading day.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card" data-card="clearing">
+        <div class="card__icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M12 2 L20 6 V12 C20 17 16.5 20.5 12 22 C7.5 20.5 4 17 4 12 V6 Z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>
+        </div>
+        <h3>Clearing</h3>
+        <p>Eurex Clearing acts as the central counterparty (CCP), stepping between every buyer and seller to guarantee the trade.</p>
+        <button class="card__toggle" aria-expanded="false">
+          <span>Learn more</span>
+          <svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 5 L7 10 L12 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="card__detail">
+          <ul>
+            <li>Novation legally replaces one contract between buyer and seller with two contracts, each facing the CCP.</li>
+            <li>Clearing members post margin to cover potential losses, backed further by a mutualised default fund.</li>
+            <li>This mechanism reduces counterparty risk and systemic risk across the market.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="card" data-card="settlement">
+        <div class="card__icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="13" rx="2" stroke="currentColor" stroke-width="2"/><path d="M3 11h18M8 3v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <h3>Settlement</h3>
+        <p>Clearstream provides settlement and custody — the final delivery-versus-payment step that makes ownership real.</p>
+        <button class="card__toggle" aria-expanded="false">
+          <span>Learn more</span>
+          <svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 5 L7 10 L12 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="card__detail">
+          <ul>
+            <li>Clearstream is Deutsche Börse Group's international central securities depository (CSD).</li>
+            <li>Delivery-versus-payment (DvP) ties the movement of securities to the movement of cash, eliminating principal risk.</li>
+            <li>Clearstream also provides ongoing custody, safekeeping and asset servicing after settlement.</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <p>An illustrative journey through Deutsche Börse Group's market infrastructure — built to help new joiners see how one trade connects every part of the business.</p>
+  <p class="site-footer__meta">Deutsche Börse Group · Frankfurt am Main</p>
+</footer>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
